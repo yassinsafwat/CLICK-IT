@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Spider-Man date?</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #0a0e27;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  #web-bg {
+    position: fixed; inset: -10%; z-index: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 42px, rgba(120,140,255,0.08) 42px 43px),
+      repeating-linear-gradient(90deg, transparent 0 42px, rgba(120,140,255,0.08) 42px 43px);
+    animation: drift 30s linear infinite;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0); }
+    to { transform: translate(42px, 42px); }
+  }
+  #glow {
+    position: fixed; z-index: 0;
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(224,51,47,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  #stage {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    text-align: center;
+  }
+
+  .card {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .spider-icon { width: 84px; height: 84px; margin-bottom: 10px; filter: drop-shadow(0 4px 12px rgba(224,51,47,0.4)); }
+
+  .badge {
+    display: inline-block;
+    background: rgba(224,51,47,0.15);
+    color: #ff8a85;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(224,51,47,0.35);
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    color: #ffffff;
+    font-size: clamp(23px, 6.2vw, 36px);
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 0 0 10px;
+    max-width: 420px;
+    letter-spacing: -0.01em;
+  }
+  h1 .accent { color: #ff4b45; }
+
+  p.sub {
+    color: #9aa5d1;
+    font-size: clamp(14px, 3.6vw, 17px);
+    margin: 0 0 34px;
+    max-width: 360px;
+    line-height: 1.5;
+  }
+
+  #btn-area {
+    width: 100%;
+    max-width: 400px;
+    min-height: 100px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: nowrap;
+  }
+
+  button {
+    border: none;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), font-size 0.22s ease, padding 0.22s ease, opacity 0.3s ease, box-shadow 0.22s ease;
+    -webkit-user-select: none; user-select: none;
+  }
+  button:active { transform: scale(0.94); }
+
+  #yes-btn {
+    background: linear-gradient(135deg, #ff4b45, #a11712);
+    color: #fff;
+    font-size: 17px;
+    padding: 17px 32px;
+    box-shadow: 0 8px 24px rgba(224,51,47,0.45), 0 0 0 0 rgba(255,75,69,0.5);
+    animation: pulse 2.4s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(224,51,47,0.45), 0 0 0 0 rgba(255,75,69,0.35); }
+    50% { box-shadow: 0 8px 24px rgba(224,51,47,0.45), 0 0 0 10px rgba(255,75,69,0); }
+  }
+
+  #no-btn {
+    background: rgba(255,255,255,0.06);
+    color: #b6bfe6;
+    font-size: 15px;
+    padding: 13px 22px;
+    border: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+
+  #success-screen { display: none; }
+  #success-screen.show {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  #success-screen h1 { font-size: clamp(27px, 7.4vw, 42px); }
+  .status {
+    margin-top: 22px;
+    font-size: 13px;
+    color: #7c88bf;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #6fcf97;
+  }
+  .dot.pending { background: #e0a83a; animation: blink 1s infinite; }
+  .dot.fail { background: #e0332f; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .confetti { position: absolute; top: -30px; font-size: 20px; animation: fall linear forwards; will-change: transform; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: 0.15; } }
+
+  .hint { color: #55609a; font-size: 12.5px; margin-top: 28px; }
+</style>
+</head>
+<body>
+
+<div id="web-bg"></div>
+<div id="glow"></div>
+
+<div id="stage">
+
+  <div class="card" id="question-screen">
+    <span class="badge">A once in a lifetime offer</span>
+    <svg class="spider-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="55" r="22" fill="#e0332f"/>
+      <circle cx="50" cy="30" r="13" fill="#e0332f"/>
+      <path d="M50 30 L50 5 M50 30 L30 15 M50 30 L70 15 M50 30 L20 30 M50 30 L80 30" stroke="#0a0e27" stroke-width="2" fill="none"/>
+      <path d="M50 55 L15 40 M50 55 L10 55 M50 55 L15 75 M50 55 L85 40 M50 55 L90 55 M50 55 L85 75" stroke="#0a0e27" stroke-width="2.5" fill="none"/>
+      <path d="M42 26 Q50 32 58 26" stroke="#0a0e27" stroke-width="2" fill="none"/>
+    </svg>
+    <h1>Will you go see<br><span class="accent">Spider-Man: Brand New Day</span><br>with me?</h1>
+    <p class="sub">Just you, me, popcorn, and a whole lot of web-slinging.</p>
+
+    <div id="btn-area">
+      <button id="yes-btn">Yes 🕸️</button>
+      <button id="no-btn">No</button>
+    </div>
+
+    <p class="hint">tap a button, hero</p>
+  </div>
+
+  <div class="card" id="success-screen">
+    <svg class="spider-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="30" fill="#e0332f"/>
+      <path d="M35 45 Q50 60 65 45" stroke="#0a0e27" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="40" cy="38" r="6" fill="#fff"/>
+      <circle cx="60" cy="38" r="6" fill="#fff"/>
+    </svg>
+    <h1>YESSS! 🕸️<br>Let's swing to the movies!</h1>
+    <p class="sub">Can't wait. See you at the theater 🍿</p>
+    <div class="status" id="status-line">
+      <span class="dot pending" id="status-dot"></span>
+      <span id="status-text">Letting him know...</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ================================================================
+     NOTIFICATION SETTINGS — edit these two lines before you send this
+     ================================================================ */
+
+  // 1) EMAIL (primary channel, works out of the box, no signup needed)
+  const NOTIFY_EMAIL = "your-email@gmail.com"; // <-- put your real gmail here
+
+  // 2) WHATSAPP (optional second channel via CallMeBot - free, one-time setup)
+  //    a) Save +34 644 51 71 87 as a contact in WhatsApp
+  //    b) Send it the message: "I allow callmebot to send me messages"
+  //    c) It replies with your personal API key - paste it below
+  //    d) Set WHATSAPP_ENABLED to true
+  const WHATSAPP_ENABLED = false;
+  const WHATSAPP_PHONE = "1XXXXXXXXXX";   // your number with country code, no + or spaces
+  const WHATSAPP_APIKEY = "";             // the key CallMeBot sends you
+
+  /* ================================================================ */
+
+  const noTexts = [
+    "No",
+    "Wait, really?",
+    "My spidey-sense says reconsider...",
+    "Even Uncle Ben would want you to say yes",
+    "That's not very heroic of you",
+    "With great power comes great yes-ability",
+    "Don't leave me hanging (get it... webs?)",
+    "Final swing before you decide",
+    "You're tearing the multiverse apart",
+    "Not very friendly-neighborhood of you",
+    "Have a heart, hero",
+    "Reconsider, true believer",
+    "Is that your final answer?",
+    "You're breaking my heart 😢"
+  ];
+
+  const yesBtn = document.getElementById("yes-btn");
+  const noBtn = document.getElementById("no-btn");
+  const questionScreen = document.getElementById("question-screen");
+  const successScreen = document.getElementById("success-screen");
+  const statusDot = document.getElementById("status-dot");
+  const statusText = document.getElementById("status-text");
+
+  let step = 0;
+
+  function escalate() {
+    step = Math.min(step + 1, noTexts.length - 1);
+    noBtn.textContent = noTexts[step];
+
+    const growth = 1 + step * 0.14;
+    yesBtn.style.fontSize = (17 * growth) + "px";
+    yesBtn.style.padding = (17 * growth) + "px " + (32 * growth) + "px";
+
+    const shrink = Math.max(1 - step * 0.045, 0.6);
+    noBtn.style.opacity = Math.max(1 - step * 0.045, 0.55);
+    noBtn.style.fontSize = (15 * shrink) + "px";
+    noBtn.style.padding = (13 * shrink) + "px " + (22 * shrink) + "px";
+  }
+
+  noBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    escalate();
+  });
+
+  yesBtn.addEventListener("click", () => {
+    questionScreen.style.display = "none";
+    successScreen.classList.add("show");
+    launchConfetti();
+    sendNotification();
+  });
+
+  function launchConfetti() {
+    const emojis = ["🕸️", "🕷️", "❤️", "🎬", "🍿"];
+    for (let i = 0; i < 32; i++) {
+      setTimeout(() => {
+        const el = document.createElement("div");
+        el.className = "confetti";
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = (2.5 + Math.random() * 2) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+      }, i * 70);
+    }
+  }
+
+  async function sendEmail() {
+    const res = await fetch("https://formsubmit.co/ajax/" + NOTIFY_EMAIL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: "She said YES 🕷️ to Spider-Man: Brand New Day!",
+        message: "She just said YES! Go lock in the tickets 🎬❤️"
+      })
+    });
+    if (!res.ok) throw new Error("email failed");
+  }
+
+  function sendWhatsapp() {
+    if (!WHATSAPP_ENABLED || !WHATSAPP_APIKEY) return Promise.resolve();
+    const text = encodeURIComponent("She said YES to Spider-Man: Brand New Day! 🕷️❤️ Go lock in the tickets!");
+    const url = "https://api.callmebot.com/whatsapp.php?phone=" + WHATSAPP_PHONE + "&text=" + text + "&apikey=" + WHATSAPP_APIKEY;
+    // fire-and-forget via no-cors GET, since CallMeBot's response isn't readable cross-origin anyway
+    return fetch(url, { mode: "no-cors" }).catch(() => {});
+  }
+
+  async function sendNotification() {
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        await Promise.all([sendEmail(), sendWhatsapp()]);
+        statusDot.className = "dot";
+        statusText.textContent = "He's been notified";
+        return;
+      } catch (err) {
+        if (attempt === maxAttempts) {
+          statusDot.className = "dot fail";
+          statusText.textContent = "Notification failed to send";
+        } else {
+          await new Promise(r => setTimeout(r, 1200 * attempt));
+        }
+      }
+    }
+  }
+</script>
+
+</body>
+</html>
